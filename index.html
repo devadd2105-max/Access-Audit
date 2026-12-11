@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Access-Audit: Finds password spraying, stolen sign-ins and risky accounts in sign-in logs and account lists</title>
+<meta name="description" content="Most break-ins use a real account, not an exploit (MITRE ATT&amp;CK T1078). Access-Audit reads a sign-in log and an account list and finds password spraying, guessing, stolen passwords used from far away, MFA prompt bombing, and accounts that should be off. It is the identity layer of a defence-in-depth set. Python 3.10+ with no other packages.">
+<meta name="author" content="Balamurugan Devadarshan">
+<meta name="theme-color" content="#060b1f">
+<meta property="og:title" content="Access-Audit: Finds password spraying, stolen sign-ins and risky accounts in sign-in logs and account lists">
+<meta property="og:description" content="Most break-ins use a real account, not an exploit (MITRE ATT&amp;CK T1078). Access-Audit reads a sign-in log and an account list and finds password spraying, guessing, stolen passwords used from far away, MFA prompt bombing, and accounts that should be off. It is the identity layer of a defence-in-depth set. Python 3.10+ with no other packages.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/terminal.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar"><div class="wrap">
+  <a class="who" href="https://devadd2105-max.github.io/"><span class="logo">BD</span><span><b>devadarshan</b>@sec:~/access-audit</span></a>
+  <nav class="nav" aria-label="On this page"><a href="#finds">what it checks</a><a href="#run">run it</a><a href="#results">results</a><a href="#limits">honest limits</a><a href="#safety">safety</a></nav>
+</div></header>
+<main id="main" class="wrap">
+  <div class="term">
+    <div class="tb" aria-hidden="true"><i></i><i></i><i></i><span>~/access-audit — bash</span></div>
+    <div class="body">
+      <p class="prompt" aria-hidden="true"><b>$</b> ./access-audit --about<span class="cursor"></span></p>
+      <h1>Access-Audit</h1>
+      <p class="tagline">Finds password spraying, stolen sign-ins and risky accounts in sign-in logs and account lists</p>
+      <p class="summary">Most break-ins use a real account, not an exploit (MITRE ATT&amp;CK T1078). Access-Audit reads a sign-in log and an account list and finds password spraying, guessing, stolen passwords used from far away, MFA prompt bombing, and accounts that should be off. It is the identity layer of a defence-in-depth set. Python 3.10+ with no other packages.</p>
+      <ul class="chips" aria-label="ATT&amp;CK techniques and tools"><li>Identity security</li><li>Entra ID, Okta, Windows events</li><li>MITRE ATT&amp;CK</li><li>Python stdlib only</li></ul>
+      <div class="actions">
+        <a class="btn pri" href="https://github.com/devadd2105-max/Access-Audit">View the code</a>
+        <a class="btn sec" href="#run">Run it</a>
+      </div>
+    </div>
+  </div>
+  <ul class="stats" aria-label="Key results"><li class="stat"><div class="v">204/204</div><div class="l">planted attacks caught</div><div class="n">held-out practice organisations</div></li><li class="stat"><div class="v">0/100</div><div class="l">normal fortnights with a warning</div><div class="n">medium or high</div></li><li class="stat"><div class="v">7/7</div><div class="l">accounts in a real recorded spray</div><div class="n">OTRF lab recording</div></li><li class="stat"><div class="v">2/11</div><div class="l">hard cases right</div><div class="n">the limits, shown</div></li></ul>
+  <section id="finds" aria-labelledby="h-finds"><h2 id="h-finds">what it checks</h2><div class="tbl"><table><thead><tr><th scope="col">Check</th><th scope="col">What it looks for</th></tr></thead><tbody><tr><td>Password spraying</td><td>One place failing on 5+ accounts within 2 hours, a few tries each. <strong>High</strong> if an account then gets in from there</td></tr><tr><td>Password guessing</td><td>10+ failures on one account in 15 minutes. <strong>High</strong> if it then signs in</td></tr><tr><td>Impossible travel</td><td>Two sign-ins further apart than a plane could go. VPN exits and proxies are skipped</td></tr><tr><td>MFA prompt bombing</td><td>4+ refused prompts in an hour. <strong>High</strong> when one is then approved (T1621)</td></tr><tr><td>Old mail protocols</td><td>IMAP, POP and SMTP sign-ins that skip MFA</td></tr><tr><td>Accounts that should be off</td><td>Sign-ins by leavers or disabled accounts, accounts back after 60 quiet days, service accounts used by hand</td></tr><tr><td>Account list</td><td>Admins without MFA, leavers still enabled, shared accounts, 90+ days unused</td></tr></tbody></table></div></section><section id="run" aria-labelledby="h-run"><h2 id="h-run">run it</h2><pre><code><span class="p">$ </span>python -m accessaudit simulate practice --attack spray-success
+<span class="p">$ </span>python -m accessaudit check --signins practice/signins.csv \
+      --accounts practice/accounts.csv --known-ips practice/known-ips.txt
+<span class="cm"># Windows 4624/4625/4771/4776 events, as JSON lines or a zip</span>
+<span class="p">$ </span>python -m accessaudit check --signins security-events.zip
+<span class="p">$ </span>python -m accessaudit check --accounts users.csv --format alerts
+<span class="p">$ </span>python -m accessaudit evaluate heldout</code></pre><ul class="log"><li><span class="tag warn">HIGH</span><span>Account jun.patel signed in from the spraying source 192.0.2.254</span></li><li><span class="tag warn">HIGH</span><span>uma.jones approved an MFA prompt after 11 refused ones</span></li><li><span class="tag warn">HIGH</span><span>Admin account divya.wong has no MFA</span></li><li><span class="tag info">MEDIUM</span><span>Password spraying from 192.0.2.254: 39 failed sign-ins on 29 accounts</span></li></ul></section><section id="results" aria-labelledby="h-results"><h2 id="h-results">results</h2><div class="tbl"><table><thead><tr><th scope="col">Practice test</th><th scope="col">Attacks caught</th><th scope="col">Normal fortnights warned</th></tr></thead><tbody><tr><td>Dev, 85 attack and 30 normal fortnights</td><td class="num">85 of 85</td><td class="num">0 of 30</td></tr><tr><td>Held-out, 204 attack and 100 normal</td><td class="num">204 of 204</td><td class="num">0 of 100</td></tr><tr><td>Held-out normal, no VPN list given</td><td class="num"></td><td class="num">0 of 100</td></tr></tbody></table></div><div class="tbl"><table><thead><tr><th scope="col">Real lab recording</th><th scope="col">Sign-ins</th><th scope="col">Said</th></tr></thead><tbody><tr><td>PurpleSharp password spray (OTRF)</td><td class="num">26</td><td>the spray, 7 of 7 accounts</td></tr><tr><td>APT29 evaluation, days 1 and 2 (OTRF)</td><td class="num">87</td><td>nothing</td></tr></tbody></table></div><p>The rules and practice organisations were written together, so treat the practice numbers as an upper bound. On the real recordings it found the spray with no false alarms; the APT29 attackers already had passwords, which a sign-in log alone cannot tell apart from the owner. 1,500 damaged files ran with <strong>0</strong> errors.</p></section><section id="limits" aria-labelledby="h-limits"><h2 id="h-limits">honest limits</h2><div class="tbl"><table><thead><tr><th scope="col">Case</th><th scope="col">Should warn?</th><th scope="col">Said</th></tr></thead><tbody><tr><td>Slow spray, one guess every 50 minutes</td><td>yes</td><td>nothing</td></tr><tr><td>Spray from 30 addresses, one guess each</td><td>yes</td><td>nothing</td></tr><tr><td>Stolen password through a proxy in the same city</td><td>yes</td><td>nothing</td></tr><tr><td>Spray from inside the office at a busy hour</td><td>yes</td><td>nothing</td></tr><tr><td>VPN exit nobody listed, used by few people</td><td>no</td><td>high</td></tr><tr><td>Office scanner on basic SMTP sign-in</td><td>no</td><td>medium</td></tr><tr><td>MFA approved after only 3 refusals</td><td>yes</td><td>nothing</td></tr><tr><td>Stolen session cookie (no sign-in at all)</td><td>yes</td><td>nothing</td></tr></tbody></table></div><div class="callout">Fixed limits catch noisy attackers; patient ones stay under them. It has not yet been tried on a real Entra ID or Okta export. <strong>A quiet report does not mean nobody has a password.</strong></div></section><section id="safety" aria-labelledby="h-safety"><h2 id="h-safety">safety</h2><p>Access-Audit only reads files. It never signs in, locks an account or contacts anyone. Every person and address in the practice data is made up, using address ranges kept for documentation. The real recordings are public lab data from a test domain.</p></section>
+</main>
+<footer><div class="wrap">
+  <span>Built by Balamurugan <b>Devadarshan</b></span>
+  <span><a href="https://devadd2105-max.github.io/">Portfolio</a> · <a href="https://github.com/devadd2105-max/Access-Audit">Source on GitHub</a></span>
+</div></footer>
+</body>
+</html>
