@@ -47,7 +47,7 @@
      "rows": [
       [
        "Password spraying",
-       "One place failing on 5+ accounts within 2 hours, a few tries each. **High** if an account then gets in from there"
+       "One place failing on 5+ accounts within 2 hours, each too gently to count as password guessing. **High** if an account then gets in from there"
       ],
       [
        "Password guessing",

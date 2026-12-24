@@ -14,7 +14,7 @@ Python 3.10+ with no other packages. It only reads files; it never signs in anyw
 
 | Check | What it looks for | ATT&CK |
 |---|---|---|
-| Password spraying | One place fails on 5+ accounts within 2 hours, 3 tries or fewer each. People who mistyped and then got in from the same place are left out, so a morning of expired passwords is not a spray | T1110.003 (T1110.004 when most names do not exist) |
+| Password spraying | One place fails on 5+ accounts within 2 hours, none of those five guessed fast enough for the single-account rule below (10 in 15 minutes). People who mistyped and then got in from the same place are left out, so a morning of expired passwords is not a spray | T1110.003 (T1110.004 when most names do not exist) |
 | Spray that worked | An account that had never signed in from the spraying source does so during or right after the spray (**high**) | T1078 |
 | Password guessing | 10+ failures on one account within 15 minutes, and **high** if it then signs in from the same source | T1110.001 |
 | Impossible travel | Two successful sign-ins further apart than a plane could go in the time (500+ km at over 1,000 km/h). VPN exits are skipped: listed ones, and shared addresses that sit in a different country from the people using them | T1078 |
@@ -76,7 +76,7 @@ The rules and the practice organisations were written together, so these numbers
 | 9 guesses an hour, just under the limit | yes | nothing |
 | Stolen session cookie replayed (no sign-in at all) | yes | nothing |
 
-`python3 -m accessaudit hard` re-runs these. Fixed limits catch noisy attackers; patient ones stay under them. Places come from the log's own location fields, or the centre of the country when there are no coordinates, so it is rough for big countries. It has not been tried on a real Entra ID or Okta export, only on the column names their documentation gives. **A quiet report does not mean nobody has a password.**
+`python3 -m accessaudit hard` re-runs these. Fixed limits catch noisy attackers; patient ones stay under them. Places come from the log's own location fields, or the centre of the country when there are no coordinates, so it is rough for big countries. An office or proxy address where 5+ people each fail several times and none gets in within 30 minutes (old saved passwords on phones, say) looks the same as a spray. It has not been tried on a real Entra ID or Okta export, only on the column names their documentation gives. **A quiet report does not mean nobody has a password.**
 
 ## Safety
 

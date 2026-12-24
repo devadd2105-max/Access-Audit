@@ -25,6 +25,20 @@ class Checks(unittest.TestCase):
         fs = detect.run(ev)
         self.assertEqual(rules(fs), ["spray", "spray-success"])
 
+    def test_accounts_attacked_one_at_a_time_are_a_spray(self):
+        for tries in (4, 9):
+            ev = [si(a * 20 + k, f"user{a}", False, reason="bad-password") for a in range(30) for k in range(tries)]
+            self.assertEqual(rules(detect.run(ev)), ["spray"], tries)
+        slow = [si(a * 60 + k * 5, f"user{a}", False, reason="bad-password") for a in range(8) for k in range(12)]
+        self.assertEqual(rules(detect.run(sorted(slow, key=lambda e: e.time))), [])  # one account an hour: too few in 2 hours
+        side = [si(k * 5 + a, f"user{a}", False, reason="bad-password") for k in range(12) for a in range(8)]
+        self.assertEqual(rules(detect.run(side)), ["spray"])                          # 12 slow tries each, side by side
+
+    def test_one_guessed_account_and_a_few_typos_are_not_a_spray(self):
+        ev = [si(i, "amy", False, reason="bad-password") for i in range(30)]
+        ev += [si(40 + i, f"user{i}", False, reason="bad-password") for i in range(3)]
+        self.assertEqual(rules(detect.run(ev)), ["brute-force"])
+
     def test_own_typos_are_not_a_spray(self):
         ev = []
         for i in range(20):

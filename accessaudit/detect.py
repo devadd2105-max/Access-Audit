@@ -21,9 +21,8 @@ class Finding:
     next_step: str = ""
 
 
-SPRAY_USERS = 5             # distinct accounts failed from one place ...
+SPRAY_USERS = 5             # distinct accounts failed from one place, too gently each for the guessing rule
 SPRAY_WINDOW = timedelta(hours=2)
-SPRAY_MAX_PER_USER = 3      # ... with only a few tries each
 OWN_TYPO = timedelta(minutes=30)
 BRUTE_FAILS = 10            # failures on one account ...
 BRUTE_WINDOW = timedelta(minutes=15)
@@ -74,6 +73,11 @@ def _is_known(ip, egress, nets):
     return any(a in n for n in nets)
 
 
+def _guessed(times):
+    """True if one account's failures (in time order) are enough for the password-guessing rule."""
+    return any(b - a <= BRUTE_WINDOW for a, b in zip(times, times[BRUTE_FAILS - 1:]))
+
+
 def spray(events):
     """Many accounts, a few tries each, from one place (T1110.003)."""
     out = []
@@ -100,7 +104,8 @@ def spray(events):
         n, j, i = best
         win = real[j:i + 1]
         per_user = Counter(f.user for f in win)
-        if n < SPRAY_USERS or len(win) / n > SPRAY_MAX_PER_USER:
+        # enough of those accounts were hit too gently for brute() to report them on their own
+        if sum(not _guessed([f.time for f in win if f.user == u]) for u in per_user) < SPRAY_USERS:
             continue
         # keep going while the same place keeps trying, so a long spray is one finding
         start, end = win[0].time, win[-1].time
