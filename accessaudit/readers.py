@@ -280,7 +280,7 @@ def read_signins(path):
                 whole = json.loads("".join(_lines(path)))
                 if isinstance(whole, list):
                     text_lines = [json.dumps(x) for x in whole]
-            except json.JSONDecodeError:
+            except (ValueError, RecursionError):
                 pass          # not one JSON array: read it line by line
         for line in text_lines:
             line = line.strip()
@@ -288,7 +288,7 @@ def read_signins(path):
                 continue
             try:
                 raw = json.loads(line)
-            except json.JSONDecodeError:
+            except (ValueError, RecursionError):
                 skipped += 1
                 continue
             if not isinstance(raw, dict):
